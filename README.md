@@ -9,6 +9,10 @@ unseen-indicator inference.
 This repository contains the released implementation, a browser-based
 inference GUI, and the single checkpoint used by that GUI.
 
+## GUI preview
+
+![SpikeSSL browser interface showing inference settings, fluorescence traces, and predicted spike rates for a public GCaMP8f example.](assets/UI.png)
+
 ## Contents and release boundary
 
 Included:
