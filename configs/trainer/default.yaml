@@ -5,12 +5,13 @@ default_root_dir: ${paths.output_dir}
 
 
 min_epochs: 1
-max_epochs: 100
+max_epochs: 20
 accelerator: auto
 devices:
   - ${gpu}
 enable_checkpointing: True
 enable_progress_bar: True
-check_val_every_n_epoch: 1
+limit_val_batches: 0
+num_sanity_val_steps: 0
 gradient_clip_val: 0.5
 precision: 32-true

@@ -209,6 +209,10 @@ class CalciumDataModule(LightningDataModule):
                 else:
                     log.warning(f"Simulated data dir not found: {sim_dir}")
 
+        train_dirs = {Path(p).resolve() for p in train_folders}
+        test_dirs = {Path(p).resolve() for p in test_folders}
+        if train_dirs & test_dirs:
+            raise ValueError("Training and test folders overlap.")
         self.data_train = self._create_dataset(train_folders)
         self.data_test = self._create_dataset(test_folders)
 
@@ -227,6 +231,8 @@ class CalciumDataModule(LightningDataModule):
         train_paths = self._resolve_file_paths(data_root, train_files)
         test_paths = self._resolve_file_paths(data_root, test_files)
 
+        if {Path(p).resolve() for p in train_paths} & {Path(p).resolve() for p in test_paths}:
+            raise ValueError("Training and test file lists overlap.")
         self.data_train = self._create_dataset(train_paths)
         self.data_test = self._create_dataset(test_paths)
 
@@ -688,17 +694,6 @@ class CalciumDataModule(LightningDataModule):
                           pin_memory=self.hparams.pin_memory,
                           persistent_workers=persistent_workers)
 
-
-    def val_dataloader(self) -> DataLoader:
-        if not self.data_test:
-            return DataLoader([], batch_size=self.hparams.batch_size)
-        persistent_workers = bool(self.hparams.persistent_workers) and self.hparams.num_workers > 0
-        return DataLoader(self.data_test,
-                          batch_size=self.hparams.batch_size,
-                          num_workers=self.hparams.num_workers,
-                          shuffle=False,
-                          pin_memory=self.hparams.pin_memory,
-                          persistent_workers=persistent_workers)
 
     def test_dataloader(self) -> DataLoader:
         if not self.data_test: 

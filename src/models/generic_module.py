@@ -1030,12 +1030,7 @@ class GenericLitModule(LightningModule):
         else:
             error, bias = 0.0, 0.0
 
-        try:
-            base_dir = hydra.utils.get_original_cwd()
-        except Exception:
-            base_dir = os.getcwd()
-
-        save_dir = os.path.join(base_dir, "result", self._name, "benchmark_results")
+        save_dir = os.path.join(self.trainer.default_root_dir, "benchmark_results")
         os.makedirs(save_dir, exist_ok=True)
         
         save_path = os.path.join(save_dir, f"{self._name}_predictions.npz")
@@ -1158,7 +1153,9 @@ class GenericLitModule(LightningModule):
             }
             
             if isinstance(scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau):
-                lr_config["monitor"] = "val_corr"
+                if scheduler.mode != "min":
+                    raise ValueError("Plateau scheduling requires mode=min for training loss.")
+                lr_config["monitor"] = "loss of train_epoch"
                 lr_config["strict"] = True
             else:
                 lr_config["monitor"] = "loss of train"

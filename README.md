@@ -85,6 +85,19 @@ repository:
 PROJECT_ROOT="$PWD" python src/train.py paths.data_dir=/path/to/data
 ```
 
+### Evaluation protocol
+
+Training uses a fixed budget (20 epochs by default) and constant learning rate.
+No validation split, early stopping, or test-based checkpoint selection is used.
+Set the budget before training. Add `test=true` to evaluate the final weights
+once after training. Each run saves `checkpoints/last.ckpt` under its Hydra
+output directory. For evaluation only, specify `train=false test=true ckpt_path=/absolute/path/to/last.ckpt`.
+Keep training and test recordings disjoint, including copies of the same neuron.
+
+Earlier code used the test dataset for validation, including checkpoint
+selection and learning-rate scheduling. This change applies to new runs only.
+It does not revalidate earlier scores or retrain the released GUI checkpoint.
+
 ## Repository layout
 
 ```text

@@ -23,6 +23,6 @@ tags: ["spikessl"]
 train: True
 test: False
 ckpt_path: null
-save_loo_ckpt: false          # save best ckpt to ckpt/loo_pretrain/ for few-shot
+save_loo_ckpt: false          # save final ckpt to ckpt/loo_pretrain/ for few-shot
 gpu: 0
 seed: 42

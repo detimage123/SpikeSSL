@@ -29,11 +29,11 @@ torch.set_float32_matmul_precision("medium")
 
 
 def _save_loo_checkpoint(cfg, trainer):
-    """Copy best checkpoint to ckpt/loo_pretrain/ with a descriptive name."""
+    """Copy final checkpoint to ckpt/loo_pretrain/ with a descriptive name."""
     import shutil
-    best_path = trainer.checkpoint_callback.best_model_path
+    best_path = trainer.checkpoint_callback.last_model_path
     if not best_path:
-        log.warning("No best checkpoint found, skipping LOO ckpt save")
+        log.warning("No final checkpoint found, skipping LOO ckpt save")
         return
 
     base_dir = hydra.utils.get_original_cwd()
@@ -147,12 +147,6 @@ def main(cfg: DictConfig) -> Optional[float]:
 
     # train
     if cfg.get("train"):
-        # Run validation before training to capture epoch-0 baseline
-        # (important for few-shot: shows pretrained model's zero-shot performance)
-        if cfg.get("model", {}).get("pretrained_ckpt", ""):
-            log.info("Running epoch-0 validation (pretrained zero-shot baseline)...")
-            trainer.validate(model=model, datamodule=datamodule)
-
         log.info("Starting training!")
         trainer.fit(model=model, datamodule=datamodule, ckpt_path=cfg.get("ckpt_path"))
 
@@ -164,12 +158,11 @@ def main(cfg: DictConfig) -> Optional[float]:
     train_metrics = trainer.callback_metrics
     if cfg.get("test"):
         log.info("Starting testing!")
-        ckpt_path = trainer.checkpoint_callback.best_model_path
-        if ckpt_path == "":
-            log.warning("Best ckpt not found! Using current weights for testing...")
-            ckpt_path = None
+        # After fit, test the final weights directly, without checkpoint selection.
+        ckpt_path = None if cfg.get("train") else cfg.get("ckpt_path")
+        if not cfg.get("train") and not (ckpt_path or cfg.model.get("pretrained_ckpt")):
+            raise ValueError("Test-only runs require ckpt_path or model.pretrained_ckpt.")
 
-        
         print(f"============== DATAMODULE HPARAMS ==============")
         from pprint import pprint
         pprint(datamodule.hparams)
